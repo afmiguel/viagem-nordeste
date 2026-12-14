@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planejador da viagem ao Nordeste</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical travel tool, calm and clear, numbers first
+   IDEA: a road logbook — each stop a line, the coast as a coloured strip of nights
+   PICTURE: the live summary + a strip of nights coloured by lodging, then the editable table
+   COLOUR and TYPE: deep sea blue dominant, sand support, coral accent; Archivo + Inter
+   LAYOUT: header band with settings and live totals, strip, then Ida/Volta table, leftovers, contacts */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1a22);--ink:light-dark(#10222b,#e6eef2);--mut:light-dark(#5a6b73,#9fb2bb);
+--sea:light-dark(#0b4f6c,#0f3d52);--seaink:#f3f8fa;--line:light-dark(#dbe4e8,#21363f);--panel:light-dark(#eef4f6,#11252f);
+--coral:#e85d3f;--amber:light-dark(#b97700,#f0b544);--red:light-dark(#c62f1c,#ff7a63);
+--camp:#178a7d;--air:#3a6fd8;--pou:#c98a1b;--casa:#7a8790}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800}
+h2{font-size:24px;font-weight:800;margin:28px 0 10px}
+a{color:inherit;text-underline-offset:2px}
+.band{padding:clamp(22px,3.5vw,48px) max(4vw,14px)}
+.top{background:var(--sea);color:var(--seaink)}
+.top p{margin:8px 0 0;max-width:70ch;opacity:.9}
+.set{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:20px;align-items:end}
+.set label{display:flex;flex-direction:column;font-size:13px;gap:4px;opacity:.95}
+input,select,button{font:inherit;font-size:16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;padding:6px 10px}
+.top input,.top select{border-color:transparent}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+input[type=number]{width:5.2em;text-align:right}
+.pr input{width:6.5em}
+button{cursor:pointer;background:var(--panel)}
+.top button{background:transparent;color:var(--seaink);border-color:rgba(255,255,255,.45)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:rgba(255,255,255,.18);margin-top:22px;border-radius:12px;overflow:hidden}
+.kpi{background:var(--sea);padding:14px 16px}
+.kpi b{display:block;font-family:Archivo;font-size:clamp(24px,3vw,34px);font-weight:800;white-space:nowrap}
+.kpi span{font-size:13px;opacity:.85}
+.kpi.big b{color:#ffd9a8}
+.strip{display:flex;height:46px;border-radius:10px;overflow:hidden;margin-top:18px;background:rgba(255,255,255,.1)}
+.strip div{display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;border-right:1px solid rgba(0,0,0,.25);padding:0 2px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:8px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.sync{margin:12px 0 0;font-size:14px;opacity:.9}
+.bk{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.warn{margin-top:14px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.warn div{background:rgba(255,255,255,.12);border-radius:8px;padding:6px 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:13px;text-align:left;color:var(--mut);font-weight:600;padding:8px 6px;border-bottom:2px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.pass td{background:var(--panel)}
+tr.pass .nm{opacity:.75}
+tr.sec td{background:var(--sea);color:var(--seaink);font-family:Archivo;font-weight:800;font-size:16px}
+.nm{font-weight:600;font-size:15px}
+.hl{color:var(--mut);font-size:13px;margin-top:3px;max-width:34ch}
+.nt{font-size:13px;margin-top:4px;max-width:40ch}
+.nw{white-space:nowrap}
+.num{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;border-radius:99px;padding:1px 8px;font-weight:600;white-space:nowrap}
+.ok{background:light-dark(#e3f3ef,#13372f);color:light-dark(#0f6b5f,#7fd8c6)}
+.mid{background:light-dark(#fff1d6,#3b2e10);color:var(--amber)}
+.bad{background:light-dark(#fde3de,#3d1a14);color:var(--red)}
+.cp{font-size:13px;line-height:1.45}
+.cp a{white-space:nowrap}
+.vid a{margin-right:8px}
+.alt{color:var(--mut);font-size:12px;margin-top:4px}
+.wrap{max-width:1400px;margin:0 auto}
+.scroll{overflow-x:auto}
+.out{background:var(--panel);border-radius:12px;padding:14px 16px}
+.small{font-size:13px;color:var(--mut)}
+ul.al{columns:2 260px;font-size:14px;padding-left:18px}
+textarea{width:100%;min-height:160px;font:14px/1.4 Inter;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+@media(max-width:820px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.stack tr.sec td{padding-inline-start:8px}.stack tr.sec td::before{display:none}.hl,.nt{max-width:none}}
+@media(prefers-reduced-motion:no-preference){.strip div{transition:flex-grow .35s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Curitiba → Nordeste pelo litoral</h1>
+<p>Mude as noites, o tipo de hospedagem e o preço de cada pernoite: datas, horas de estrada e custo total se recalculam. Zero noites = só passar pela cidade e seguir no mesmo dia. O ponto de retorno define até onde vão; o que ficar depois vai para uma próxima viagem.</p>
+<div class="set">
+<label>Saída de Curitiba<input type="date" id="start"></label>
+<label>Ponto de retorno<select id="turn"></select></label>
+<label>Camping (R$/noite, casal)<input type="number" id="pcamp" min="0" step="10"></label>
+<label>Airbnb (R$/noite)<input type="number" id="pair" min="0" step="10"></label>
+<label>Hotel (R$/noite)<input type="number" id="ppou" min="0" step="10"></label>
+<button id="copy" type="button">Copiar roteiro</button>
+<button id="reset" type="button">Voltar ao padrão</button>
+</div>
+<p class="sync" id="sync" role="status">Salvo neste aparelho (cópia independente)</p>
+<div class="kpis">
+<div class="kpi big"><b id="kCost">–</b><span>custo total de hospedagem</span></div>
+<div class="kpi"><b id="kNights">–</b><span>noites fora</span></div>
+<div class="kpi"><b id="kBack">–</b><span>chegada em Curitiba</span></div>
+<div class="kpi"><b id="kCamp">–</b><span>montagens de acampamento</span></div>
+<div class="kpi"><b id="kLong">–</b><span>maior dia de estrada</span></div>
+<div class="kpi"><b id="kAvg">–</b><span>média por noite</span></div>
+</div>
+<div class="strip" id="strip" aria-label="Noites por parada, coloridas pelo tipo de hospedagem"></div>
+<div class="leg"><span><i class="dot" style="background:var(--camp)"></i>Camping</span><span><i class="dot" style="background:var(--air)"></i>Airbnb</span><span><i class="dot" style="background:var(--pou)"></i>Hotel</span><span><i class="dot" style="background:var(--casa)"></i>Casa do pai</span></div>
+<div class="warn" id="warn"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Parada</th><th>Datas</th><th>Noites</th><th>Estrada</th><th>Hospedagem</th><th>R$/noite</th><th>Subtotal</th><th>Camping, contato e vídeos</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+<p class="small">Tempos de estrada: Google Maps quando medidos; os marcados com ≈ são estimativas de roteamento (OSRM) para combinações não medidas. Nas ilhas (Boipeba, Barra Grande) o tempo inclui a travessia de barco quando há pernoite. Avisos: acima de 5h30 em amarelo, acima de 6h em vermelho.</p>
+
+<h2>Para uma próxima viagem</h2>
+<div class="out" id="later"></div>
+
+<h2>Outras opções de camping citadas no roteiro</h2>
+<ul class="al" id="alts"></ul>
+
+<h2>Backup</h2>
+<details class="out"><summary>Exportar ou importar as escolhas</summary>
+<p class="small">Gere um backup para guardar ou passar para outro aparelho; para restaurar, cole o texto ou escolha o arquivo e toque em Restaurar.</p>
+<div class="bk"><button id="bkOut" type="button">Gerar backup e copiar</button><button id="bkIn" type="button">Restaurar do texto</button><label class="small">ou arquivo <input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain"></label></div>
+<textarea id="bkTxt" placeholder="O backup aparece aqui; cole aqui um backup para restaurar"></textarea>
+<p class="small" id="bkMsg" role="status"></p>
+</details>
+<div id="copybox" hidden><h2>Roteiro em texto</h2><textarea id="copytxt" readonly></textarea></div>
+<p class="small">Notas, avaliações e telefones levantados no MyCamp e no Google entre nov. e dez./2026; confirme disponibilidade e preço antes de reservar. Com a página aberta pelo Claude, suas escolhas ficam salvas na nuvem e aparecem iguais no celular e no computador; fora do Claude, ficam salvas só no navegador.</p>
+</div></main>
+
+<script>
+{
+const MX=[[0,410,535,566,662,809,814,1024,1068,1357,1394,1520,1599,1722,1703,1798,1783,1800,1854,1919,2038,2067,2110,2321,2336,2449],[411,0,134,169,261,408,413,623,667,956,993,1130,1209,1332,1313,1427,1462,1479,1533,1598,1717,1746,1789,2000,2016,2128],[536,133,0,243,145,292,297,507,551,840,877,1014,1093,1216,1197,1312,1360,1453,1508,1573,1692,1721,1764,1974,1990,2103],[564,168,241,0,192,454,459,669,715,1005,1042,1179,1258,1381,1362,1477,1525,1589,1643,1708,1827,1856,1899,2110,2125,2238],[666,263,147,192,0,264,269,479,525,815,852,988,1068,1190,1172,1286,1335,1429,1483,1582,1701,1730,1773,1984,1999,2112],[801,398,282,450,262,0,45,337,383,672,709,846,926,1048,1030,1144,1193,1287,1341,1447,1615,1649,1692,1902,1918,2031],[807,404,288,456,268,46,0,310,356,645,682,819,898,1021,1003,1117,1166,1259,1314,1420,1588,1621,1665,1875,1891,2004],[1015,612,496,664,476,337,309,0,50,356,393,530,609,732,713,828,876,970,1025,1131,1299,1332,1375,1586,1602,1715],[1062,659,543,711,523,384,356,51,0,323,360,497,576,699,680,795,844,937,992,1098,1266,1299,1342,1553,1569,1682],[1351,948,832,1000,813,673,645,356,320,0,64,200,280,402,384,498,547,641,695,802,969,1003,1046,1257,1272,1385],[1388,985,869,1037,849,710,682,393,357,64,0,187,267,389,371,485,534,628,682,789,956,990,1033,1244,1259,1372],[1514,1122,1006,1174,987,847,819,530,494,201,188,0,108,279,260,375,423,517,572,678,846,879,922,1133,1149,1262],[1593,1201,1085,1253,1066,926,898,609,573,280,267,107,0,268,220,367,415,509,564,670,837,871,914,1125,1140,1253],[1716,1324,1208,1376,1188,1049,1020,731,696,402,390,279,268,0,49,217,287,380,435,541,709,742,785,996,1012,1125],[1697,1305,1189,1357,1169,1030,1001,712,677,383,371,260,220,48,0,254,302,396,451,557,724,758,801,1012,1027,1140],[1793,1420,1304,1472,1284,1145,1116,827,792,498,486,375,367,217,254,0,88,220,276,382,550,590,633,844,859,972],[1788,1461,1352,1520,1333,1193,1165,876,840,547,534,423,415,287,303,88,0,133,188,294,462,502,545,756,772,884],[1802,1476,1446,1589,1427,1287,1259,970,934,641,628,518,510,381,397,221,133,0,58,164,332,372,415,626,641,754],[1857,1530,1501,1644,1481,1342,1313,1024,989,695,683,572,564,435,451,276,189,58,0,106,274,314,357,568,584,696],[1923,1596,1574,1709,1587,1447,1419,1130,1094,801,788,678,670,541,557,382,294,163,106,0,246,286,329,540,556,668],[2040,1713,1691,1827,1705,1613,1585,1296,1260,967,954,844,836,707,723,548,460,329,272,244,0,52,120,352,368,480],[2070,1744,1722,1857,1736,1649,1621,1332,1297,1003,990,880,872,743,759,590,502,371,314,286,53,0,88,319,335,448],[2113,1787,1764,1900,1779,1692,1664,1375,1339,1046,1033,923,915,786,802,633,545,414,356,329,121,88,0,267,283,396],[2323,1996,1974,2109,1988,1902,1874,1585,1549,1256,1243,1132,1124,995,1012,842,754,624,566,539,351,318,266,0,58,186],[2333,2007,1984,2120,1999,1912,1884,1595,1559,1266,1253,1143,1135,1006,1022,853,765,634,576,549,362,329,277,58,0,132],[2454,2127,2105,2240,2119,2033,2004,1715,1680,1386,1374,1263,1255,1126,1143,973,885,755,697,669,482,449,397,186,133,0]];
+const GO={'0-1':380,'1-6':443,'1-3':144,'3-4':163,'4-6':252,'3-6':401,'6-8':339,'8-10':325,'10-12':213,'12-14':225,'14-15':259,'15-18':300,'18-20':253,'20-22':136,'22-24':294,'24-25':161,'23-25':233,'21-23':347,'19-21':253,'17-19':160,'16-17':133,'13-16':311,'11-13':287,'9-11':202,'7-9':344,'5-7':335,'2-5':284,'1-2':105,'13-15':243,'11-15':381};
+const ES={'6-26':385,'10-26':285,'9-26':280,'7-26':90};
+const legT=(a,b)=>{const k=a<b?a+'-'+b:b+'-'+a;if(GO[k]!=null)return [GO[k],1];if(ES[k]!=null)return [ES[k],0];const r=MX[a]&&MX[a][b];return [r!=null?r:0,0]};
+const MC=s=>'https://guia.mycamp.com.br/guia/'+s;
+// [id, nome, perna, progresso, índice na matriz, noites padrão, tipo padrão, consulta Maps, destaques, nota, camping{c,u,tel,r,v}, barco(min)]
+const S=[
+['sjc','São José dos Campos','ida',10,1,2,'casa','São José dos Campos, SP','Visita ao pai.','Primeiro dia é o mais longo da viagem (~6h20 desde Curitiba).',{c:'Casa do pai'}],
+['buz','Búzios','ida',40,6,6,'pousada','Armação dos Búzios, RJ','Geribá, Ferradura, João Fernandes, Azeda e Azedinha, Tartaruga; Rua das Pedras à noite. Bate-volta de van a Arraial do Cabo.','Hospedagem confirmada de 10 a 16/12.',{c:'Pousada Vento Solar Búzios (reservada)'}],
+['gua','Guarapari (Enseada do Corsário)','ida',45,26,1,'pousada','Guarapari, ES','Praia do Morro, Enseada Azul, Três Praias; Parque Estadual Paulo César Vinha a ~15 min.','Pernoite no caminho, no lugar de Iriri: a frente fria de 16–17/12 fica em cima do sul do ES. Dia longo: ~6h25 desde Búzios pela BR-101 (estimativa).',{c:'Pousada Enseada do Corsário'}],
+['ita','Itaúnas','ida',60,10,2,'pousada','Itaúnas, Conceição da Barra, ES','Dunas do Parque Estadual, forró à noite, Praia de Itaúnas e Riacho Doce.','',{c:'Retiro das Maritacas',tel:'(27) 99960-0088',r:'Google 4,4 (116)',v:['CV7RJyDr3ug'],alt:'Hospedagem Vila Irerê (camping e glamping) — Google 4,8 (59); Hippiesara Camping 4,6 (68); Solar de Itaúnas 4,3 (219)'}],
+['pra','Prado (Relicário)','ida',66,12,3,'camping','Relicário Praia Camping, Prado, BA','Camping pé na areia a 2 km do centro de Prado; Cumuruxatiba e suas falésias a ~35 km, Beco das Garrafas à noite.','Com 1 noite é montar e desmontar: se der, tire uma noite de outro lugar para ficar 2.',{c:'Relicário Praia Camping (antigo Vista Pro Mar)',u:'https://www.instagram.com/relicariopraiacamping',tel:'(73) 99977-8788',r:'Google 4,8 (146) · Rua L7, qd 12, Basevi · banheiros com água quente, cozinha comunitária, 220V',v:['gR2obOx4Qn0','JSB1phzvVhI'],alt:'Recanto do Sol Brilhante, na mesma região (Basevi) — Google 4,9 (518), (73) 98863-2969, vídeo RfmBHV5J7EU. Cumuruxatiba: Camping Ôxatiba 4,6 (71), (73) 99900-3152'}],
+['aju','Arraial d\'Ajuda','ida',70,14,2,'camping','Arraial d\'Ajuda, Porto Seguro, BA','Mucugê, Pitinga, Parracho; Trancoso a ~30 min.','',{c:'Camping Mucugê',tel:'(75) 98158-5453',r:'Google 4,9 (881) · BA-142, perto da Praia do Mucugê e da vila',v:['MxSKU7m74sw','SLrOqRjuyEA'],alt:'Camping Macacos d\'Ajuda — Google 4,7 (72), (73) 99945-4726; Camping Mandacaru, Trancoso — 4,8 (297)'}],
+['can','Canavieiras','ida',75,15,9,'camping','Canavieiras, BA','Natal e Réveillon no mesmo camping, longe dos preços de alta. Praias da ilha de Atalaia, passeios pelo rio Pardo e manguezais.','Reservar já as noites de 24/12 e 31/12.',{c:'Camping Sítio Polhyana',u:MC('camping-sitio-polhyana'),tel:'(73) 99811-8467',r:'Google 4,8 (71)',v:['hYcmTpjxSuA'],alt:'Na mesma avenida: Camping do Henrique 4,9 (56) e Recanto Gaúcho 4,9 (34), (73) 99947-7870'}],
+['boi','Boipeba','ida',82,18,2,'airbnb','Cais da Graciosa, Taperoá, BA','Moreré e as piscinas naturais, Cueira, Bainema. Ilha sem carros.','Carro fica na Graciosa (Taperoá). Barcos Graciosa → Boipeba: 08:00, 10:30, 12:30, 14:30, 16:30. Boipeba → Graciosa: 07:00, 09:30, 11:30, 13:30, 15:30. Travessia de 40 a 50 min.',{c:'Flor do Cerrado',tel:'(61) 98177-2624',r:'Google 4,9 (33)',v:['SeOY2v6pwsk'],alt:'Camping Aimoré, Moreré — Google 5,0 (18), (75) 99967-9056'},45],
+['imb','Imbassaí','ida',86,20,2,'camping','Imbassaí, Mata de São João, BA','Rio e mar lado a lado, dunas; Praia do Forte a 15 min.','',{c:'Camping Tendal',u:MC('camping-tendal-dunas'),tel:'(71) 99147-1050',r:'Google 4,6 (131)',v:['lEsnFpVrG-I','R6HOk_oQyHs'],alt:'Camping Praia do Forte — Google 4,7 (142), (71) 99621-0910, vídeo Hhn8nmNbRRA'}],
+['pon','Praia do Saco (SE)','ida',90,22,2,'camping','Camping Hostel Praia Saco, Estância, SE','Praia do Saco, em Estância; o Pontal e a travessia para Mangue Seco ficam a 24 min.','Troca do Pontal: camping muito melhor avaliado e o dia até Barra de São Miguel fica uns 25 min mais curto.',{c:'Camping Hostel Praia do Saco',tel:'(79) 99915-2665',r:'Google 4,9 (157)',v:['CfE0XjpUdi8','67Fzid8wYqE'],alt:'Pontal: Pousadinha da Lulu (camping) — Google 4,1 (94), (71) 99251-1434'}],
+['bsm','Barra de São Miguel','ida',95,24,2,'camping','Barra de São Miguel, AL','Mar protegido pelo recife, Praia do Gunga do outro lado da barra.','',{c:'Camping Beira Mar',u:MC('camping-beira-mar-5'),tel:'(82) 99943-5380',r:'Google 4,5 (208) · MyCamp 4,3 (37) · pé na areia',v:['3txYY89Z9sM'],alt:'Camping Chácara Niquim — Google 4,8 (63), (82) 99908-8411, vídeo 1jAEEK3XIZU (Ecopark ao lado); Camping Praia do Francês 4,7 (82)'}],
+['mil','Japaratinga (Rota dos Milagres)','ida',100,25,2,'camping','Camping do Bacurau, Japaratinga, AL','Piscinas naturais de Japaratinga e Bitingui; Milagres, Patacho e o peixe-boi de Porto de Pedras a 20–30 min.','Troca do CCB de Milagres, que o Google mostra como temporariamente fechado. Fica uns 25 min mais longe de Barra de São Miguel.',{c:'Camping do Bacurau',tel:'(82) 99319-3099',r:'Google 4,8 (186)',v:['CE-06A8lIks','6-xK7XGE2Vs'],alt:'Em Milagres: Camping Sol de Milagres 4,6 (7), (82) 99435-9832; CCB (82) 99112-9617, temporariamente fechado'}],
+['cor','Pontal de Coruripe','volta',93,23,2,'camping','Pontal de Coruripe, AL','Farol, piscinas naturais e vila de pescadores.','',{c:'RV Park Gameleira',tel:'(82) 98175-3165',r:'Google 4,6 (158)',v:['2i-PLHi_69w','bxs3iihyA-I']}],
+['bai','Baixio','volta',88,21,2,'pousada','Baixio, Esplanada, BA','Praia quase deserta, lagoas e o rio encontrando o mar no Litoral Norte baiano.','',{}],
+['cac','Cacha Pregos (Itaparica)','volta',84,19,2,'camping','Cacha Pregos, Vera Cruz, BA','Sul da Ilha de Itaparica: Berlinque e Cacha Pregos, mar calmo.','Conferir a forma de acesso à ilha descrita no documento do roteiro (ferry ou ponte do Funil).',{c:'Camping Praia de Berlinque',u:MC('camping-camping-praia-de-berlinque'),tel:'(71) 99993-6008',r:'Google 4,3 (323)',v:['Ai1nFU1U8bg']}],
+['bgr','Barra Grande (Maraú)','volta',80,17,2,'airbnb','Camamu, BA','Península de Maraú: Taipu de Fora, Lagoa do Cassange.','Carro estacionado em Camamu e lancha até Barra Grande. Também há acesso por estrada (BR-030), mais longo.',{c:'Camping Bons Ventos',u:MC('camping-bons-ventos'),tel:'(66) 99930-4248',r:'Google 4,9 (33)',v:['lpiZj_nVY1g']},40],
+['oli','Olivença','volta',77,16,2,'camping','Olivença, Ilhéus, BA','Praias de surf ao sul de Ilhéus; centro histórico de Ilhéus a 20 min.','',{c:'Tahito Surf Camping',tel:'(73) 99850-8438',r:'Google 4,9 (181) · BA-001 km 16, pé na areia',v:['BFcQlxfd8x8','6pJdxTtWAoI'],alt:'Camping Sítio Itaparica — MyCamp 4,4 (9), (73) 99929-2004'}],
+['cab','Santa Cruz Cabrália','volta',69,13,2,'camping','Santa Cruz Cabrália, BA','Praia de Mutari, Coroa Vermelha, Porto Seguro perto.','',{c:'Camping Mutari',u:MC('camping-mutari'),tel:'(73) 98844-9964',r:'Google 4,5 (424)',v:['bMWlXJf-Soo'],alt:'Camping Rota 367 — Google 4,7 (152), na BR-367'}],
+['car','Caravelas','volta',64,11,3,'airbnb','Caravelas, BA','Passeio ao Parque Nacional de Abrolhos.','Abrolhos no 2º dia, com o 3º de reserva se o mar não deixar. Reservar o barco com antecedência.',{c:'Camping Doce Mar (se quiserem acampar)',tel:'(73) 99932-7088',r:'Google 4,5 (162) · pé na areia, Av. Oceânica'}],
+['gur','Guriri','volta',58,9,2,'pousada','Guriri, São Mateus, ES','Ilha de Guriri: praia longa e tranquila.','',{c:'Casa e Camping do Gerê (se quiserem acampar)',r:'Google 4,9 (17 avaliações, poucas)'}],
+['mar','Marataízes','volta',49,7,2,'camping','Marataízes, ES','Lagoas e praias do sul capixaba.','',{c:'Camping do Siri',u:MC('camping-do-siri'),tel:'(28) 3532-8110',r:'Google 4,7 (1.773)',v:['r3KzH8om7Sg','0ruy3rradYw'],alt:'Camping do Jubarte — Google 4,7 (192)'}],
+['adc','Arraial do Cabo','volta',39,5,2,'camping','Arraial do Cabo, RJ','Prainhas do Pontal do Atalaia, Praia do Forno, passeio de barco.','O Pontal do Atalaia proíbe carros: ir de táxi, van ou a pé.',{c:'Camping Refúgio na Praia',tel:'(22) 99945-4559',r:'Google 4,9 (201) · 200 m da Praia do Pontal, 400 m da Prainha',v:['DkAPif1itA8','Bs11zjm5wKg'],alt:'Curió do Bico Doce 4,6 (847), (21) 96438-5425; Camping Amendoeiras 4,4 (1.940), (22) 99961-6331'}],
+['pen','Penedo / Serrinha do Alambari','volta',15,2,2,'camping','Penedo, Itatiaia, RJ','Serra e cachoeiras antes de voltar para São Paulo.','',{c:'Camping CCB Serrinha',u:MC('camping-ccb-serrinha'),tel:'(24) 99998-8640',r:'Google 4,5 (1.017) · fixo (24) 3381-7042',v:['U6erQkrLb7M']}],
+['sj2','São José dos Campos','volta',10,1,1,'casa','São José dos Campos, SP','Noite com o pai antes da última perna.','',{c:'Casa do pai'}]
+].map(a=>({id:a[0],n:a[1],leg:a[2],p:a[3],m:a[4],d:a[5],t:a[6],q:a[7],hl:a[8],nt:a[9],c:a[10]||{},boat:a[11]||0}));
+const ALTS=[['Balneário de Búzios','(21) 99317-7663'],['Praiano','(28) 3534-1295','j7egfJC4wu0'],['Camping Dunas','(27) 99618-5134','Oqza_U9o3i0'],['Camping da Matinha','(73) 99143-8036'],['Camping da Lu','(73) 99107-1744'],['Recanto Gaúcho','(73) 99947-7870','y3kmOOokBDI'],['Aimoré','(75) 99967-9056'],['Brisa Mar','(71) 98810-5537','6QEygpCQCzw'],['Camping Hostel Praia do Saco','(79) 99915-2665'],['Chácara Niquim','(82) 99908-8411'],['Sol de Milagres','(82) 99435-9832'],['Fonte dos Frades','(73) 98158-0211'],['STAC','(73) 99925-4957'],['Aldeia dos Lençóis','(73) 98843-1093'],['Xodó','(28) 98808-4437'],['Curió do Bico Doce','(21) 96438-5425','vyDezFXSWSs'],['Acomodação Penedo','(24) 98149-4253']];
+const TY={camping:['Camping','--camp'],airbnb:['Airbnb','--air'],pousada:['Hotel','--pou'],casa:['Casa do pai','--casa']};
+const KEY='planejador-nordeste-v1';
+const def=()=>({start:'2026-12-08',T:'mil',pr:{camping:100,airbnb:250,pousada:250,casa:0},s:Object.fromEntries(S.map(s=>[s.id,{n:s.d,t:s.t,v:''}]))});
+const merge=j=>{const d=def();return {...d,...j,pr:{...d.pr,...(j.pr||{})},s:{...d.s,...(j.s||{})}}};
+const SEED={"start": "2026-12-08", "T": "mil", "pr": {"camping": 120, "airbnb": 250, "pousada": 250, "casa": 0}, "s": {"sjc": {"n": 2, "t": "casa", "v": ""}, "buz": {"n": 6, "t": "pousada", "v": "180"}, "gua": {"n": 1, "t": "pousada", "v": ""}, "ita": {"n": 2, "t": "pousada", "v": ""}, "pra": {"n": 3, "t": "camping", "v": ""}, "aju": {"n": 2, "t": "camping", "v": ""}, "can": {"n": 9, "t": "camping", "v": ""}, "boi": {"n": 2, "t": "airbnb", "v": ""}, "imb": {"n": 2, "t": "camping", "v": ""}, "pon": {"n": 2, "t": "camping", "v": ""}, "bsm": {"n": 2, "t": "camping", "v": ""}, "mil": {"n": 2, "t": "camping", "v": ""}, "cor": {"n": 2, "t": "camping", "v": ""}, "bai": {"n": 2, "t": "pousada", "v": ""}, "cac": {"n": 2, "t": "camping", "v": ""}, "bgr": {"n": 2, "t": "airbnb", "v": ""}, "oli": {"n": 2, "t": "camping", "v": ""}, "cab": {"n": 2, "t": "camping", "v": ""}, "car": {"n": 3, "t": "airbnb", "v": ""}, "gur": {"n": 2, "t": "pousada", "v": ""}, "mar": {"n": 2, "t": "camping", "v": ""}, "adc": {"n": 2, "t": "camping", "v": ""}, "pen": {"n": 2, "t": "camping", "v": ""}, "sj2": {"n": 1, "t": "casa", "v": ""}}};
+let st=merge(SEED);
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.s)st=merge(j)}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let ref=null,writing=false,again=false,tmr=null,lastRemote='',seeded=false;
+const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const setSync=t=>{const e=document.getElementById('sync');if(e)e.textContent=t};
+async function push(){if(!ref)return;if(writing){again=true;return}writing=true;const body=JSON.stringify(st);lastRemote=body;
+ try{await ref.set({state:body,ts:Date.now()});setSync('Salvo na nuvem às '+hhmm()+' · aparece igual no celular e no computador')}
+ catch(e){setSync('Não consegui salvar na nuvem agora; ficou salvo neste aparelho')}
+ writing=false;if(again){again=false;push()}}
+const save=()=>{saveLocal();if(ref){clearTimeout(tmr);setSync('Salvando…');tmr=setTimeout(push,1200)}};
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
+const hm=m=>Math.floor(m/60)+'h'+String(Math.round(m%60)).padStart(2,'0');
+const WD=['dom','seg','ter','qua','qui','sex','sáb'];
+const d0=()=>{const [y,mo,d]=(st.start||'2026-12-08').split('-').map(Number);return Date.UTC(y,mo-1,d)};
+const dt=k=>new Date(d0()+k*864e5);
+const fd=k=>{const x=dt(k);return WD[x.getUTCDay()]+' '+String(x.getUTCDate()).padStart(2,'0')+'/'+String(x.getUTCMonth()+1).padStart(2,'0')};
+const wa=t=>{const d=t.replace(/\D/g,'');return d.length===11?'https://wa.me/55'+d:''};
+const gm=(a,b)=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(a)+'&destination='+encodeURIComponent(b)+'&travelmode=driving';
+const price=s=>{const o=st.s[s.id];const v=parseFloat(String(o.v).replace(',','.'));return isNaN(v)?(st.pr[o.t]||0):v};
+const T=()=>S.find(s=>s.id===st.T)||S.find(s=>s.id==='mil');
+const seq=()=>{const t=T().p;return [...S.filter(s=>s.leg==='ida'&&s.p<=t),...S.filter(s=>s.leg==='volta'&&s.p<t).sort((a,b)=>b.p-a.p)]};
+
+function build(){
+ $('turn').innerHTML=S.filter(s=>s.leg==='ida'&&s.id!=='sjc').map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('');
+ $('turn').value=st.T;$('start').value=st.start;$('pcamp').value=st.pr.camping;$('pair').value=st.pr.airbnb;$('ppou').value=st.pr.pousada;
+ const q=seq();let h='<tr class="sec"><td colspan="8">Ida</td></tr>',vol=false;
+ for(const s of q){
+  if(s.leg==='volta'&&!vol){vol=true;h+='<tr class="sec"><td colspan="8">Volta</td></tr>'}
+  const o=st.s[s.id],c=s.c;
+  const w=c.tel?wa(c.tel):'';
+  const cp=c.c?`<div class="cp"><b>${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.c)}</a>`:esc(c.c)}</b>${c.r?`<br>${esc(c.r)}`:''}${c.tel?`<br><span class="nw">${esc(c.tel)}</span>${w?` · <a href="${w}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:''}${c.v&&c.v.length?`<div class="vid">${c.v.map((v,i)=>`<a href="https://www.youtube.com/watch?v=${esc(v)}" target="_blank" rel="noopener">Vídeo ${i+1}</a>`).join('')}</div>`:''}${c.alt?`<div class="alt">Alternativa: ${esc(c.alt)}</div>`:''}</div>`:'';
+  const srch=`<div class="cp" style="margin-top:4px"><a href="https://www.airbnb.com.br/s/${encodeURIComponent(s.q)}/homes" target="_blank" rel="noopener">Airbnb</a> · <a href="https://www.booking.com/searchresults.pt-br.html?ss=${encodeURIComponent(s.q)}" target="_blank" rel="noopener">Booking</a></div>`;
+  h+=`<tr id="r-${s.id}">
+<td><div class="nm">${esc(s.n)}</div><div class="hl">${esc(s.hl)}</div>${s.nt?`<div class="nt">${esc(s.nt)}</div>`:''}</td>
+<td class="nw" id="d-${s.id}"></td>
+<td><input type="number" min="0" max="30" step="1" data-k="n" data-id="${s.id}" value="${o.n}" aria-label="Noites em ${esc(s.n)}"></td>
+<td class="nw" id="e-${s.id}"></td>
+<td><select data-k="t" data-id="${s.id}" aria-label="Hospedagem em ${esc(s.n)}">${Object.entries(TY).map(([k,v])=>`<option value="${k}"${o.t===k?' selected':''}>${v[0]}</option>`).join('')}</select></td>
+<td class="pr"><input type="number" min="0" step="10" data-k="v" data-id="${s.id}" value="${esc(o.v)}" aria-label="Preço por noite em ${esc(s.n)}"></td>
+<td class="num" id="c-${s.id}"></td>
+<td>${cp}${srch}</td></tr>`;
+ }
+ h+=`<tr id="r-end"><td><div class="nm">Curitiba</div><div class="hl">Chegada em casa, antes do Carnaval (6 a 9/2).</div></td><td class="nw" id="d-end"></td><td></td><td class="nw" id="e-end"></td><td></td><td></td><td></td><td></td></tr>`;
+ $('rows').innerHTML=h;
+ const out=S.filter(s=>!q.includes(s));
+ $('later').innerHTML=out.length?`<b>${out.length} parada(s) fora desta viagem:</b> ${out.map(s=>esc(s.n)).join(' · ')}`:'Nenhuma: com retorno em Milagres, o roteiro completo está incluído.';
+ $('alts').innerHTML=ALTS.map(a=>{const w=wa(a[1]);return `<li>${esc(a[0])} — <span class="nw">${esc(a[1])}</span>${w?` · <a href="${w}" target="_blank" rel="noopener">WhatsApp</a>`:''}${a[2]?` · <a href="https://www.youtube.com/watch?v=${a[2]}" target="_blank" rel="noopener">vídeo</a>`:''}</li>`}).join('');
+ calc();
+}
+
+const badge=m=>`<span class="tag ${m>360?'bad':m>330?'mid':'ok'}">${hm(m)}</span>`;
+let lastTxt='';
+function calc(){
+ const q=seq();let k=0,day=0,prevM=0,prevQ='Curitiba, PR',boatOut=0,cost=0,nights=0,camps=0,longest=0,longAt='',seg=[],warns=[],txt=[],xmas='',ny='';
+ for(const s of q){
+  const o=st.s[s.id],n=Math.max(0,parseInt(o.n)||0);
+  const [t,g]=legT(prevM,s.m);const boatIn=n>0?s.boat:0;const leg=t+boatOut+boatIn;day+=leg;
+  const link=`<a href="${gm(prevQ,s.q)}" target="_blank" rel="noopener">${g?'':'≈'}${hm(t)}</a>${boatOut+boatIn?` <span class="small">+ barco ${boatOut+boatIn} min</span>`:''}`;
+  if(n>0){
+   $('e-'+s.id).innerHTML=`trecho ${link}<br>dia de estrada ${badge(day)}`;
+   if(day>longest){longest=day;longAt=s.n}
+   if(day>360)warns.push(`${fd(k)}: ${hm(day)} de estrada até ${s.n}`);
+   day=0;
+  }else{$('e-'+s.id).innerHTML=`trecho ${link}<br><span class="small">segue no mesmo dia</span>`}
+  const p=price(s),c=n*p;cost+=c;nights+=n;if(n>0&&o.t==='camping')camps++;
+  if(n>0&&o.t==='camping'&&n===1)warns.push(`${s.n}: camping de 1 noite = montar e desmontar em menos de 24h`);
+  $('d-'+s.id).innerHTML=n>0?`${fd(k)} → ${fd(k+n)}`:`${fd(k)} · <span class="small">passagem</span>`;
+  $('c-'+s.id).textContent=n>0?brl(c):'—';
+  const pin=document.querySelector(`[data-k=v][data-id=${s.id}]`);if(pin)pin.placeholder=st.pr[o.t]??0;
+  $('r-'+s.id).className=n>0?'':'pass';
+  for(let i=0;i<n;i++){const x=dt(k+i);if(x.getUTCMonth()===11&&x.getUTCDate()===24)xmas=s.n;if(x.getUTCMonth()===11&&x.getUTCDate()===31)ny=s.n}
+  if(n>0){seg.push([s,n,o.t]);txt.push(`${fd(k)} a ${fd(k+n)} — ${s.n}: ${n} noite(s), ${TY[o.t][0]}, ${brl(c)}`)}else txt.push(`${fd(k)} — passagem por ${s.n}`);
+  k+=n;prevM=s.m;prevQ=s.q;boatOut=n>0?s.boat:0;
+ }
+ const [t,g]=legT(prevM,0);const leg=t+boatOut;day+=leg;
+ $('e-end').innerHTML=`trecho <a href="${gm(prevQ,'Curitiba, PR')}" target="_blank" rel="noopener">${g?'':'≈'}${hm(t)}</a><br>dia de estrada ${badge(day)}`;
+ if(day>longest){longest=day;longAt='Curitiba'}
+ if(day>360)warns.push(`${fd(k)}: ${hm(day)} de estrada até Curitiba`);
+ $('d-end').textContent=fd(k);
+ const back=dt(k),limit=Date.UTC(2027,1,5);
+ if(back.getTime()>limit)warns.unshift(`Chegada em ${fd(k)} passa de 5/2: o Carnaval começa em 6/2. Tire ${Math.round((back.getTime()-limit)/864e5)} noite(s) de algum lugar.`);
+ if(xmas&&ny&&xmas!==ny)warns.push(`Natal em ${xmas} e Réveillon em ${ny}: não estão no mesmo lugar`);
+ if(!xmas)warns.push('A noite de 24/12 caiu depois da volta ou fora do roteiro');
+ $('kCost').textContent=brl(cost);$('kNights').textContent=nights;$('kBack').textContent=fd(k);
+ $('kCamp').textContent=camps;$('kLong').textContent=hm(longest);$('kAvg').textContent=nights?brl(cost/nights):'—';
+ $('kLong').title=longAt;
+ const info=[];if(xmas)info.push(`Natal (24/12): ${xmas}`);if(ny)info.push(`Réveillon (31/12): ${ny}`);
+ $('warn').innerHTML=[...info.map(x=>`<div>${esc(x)}</div>`),...warns.map(x=>`<div>⚠ ${esc(x)}</div>`)].join('');
+ $('strip').innerHTML=seg.map(([s,n,t])=>`<div style="flex-grow:${n};background:var(${TY[t][1]})" title="${esc(s.n)}: ${n} noite(s), ${TY[t][0]}">${n>=3?esc(s.n.split(' (')[0]):''}</div>`).join('');
+ lastTxt=[`Saída de Curitiba: ${fd(0)}`,...txt,`Chegada em Curitiba: ${fd(k)}`,`Total: ${nights} noites, ${brl(cost)}`].join('\n');
+}
+
+$('rows').addEventListener('input',e=>{const el=e.target,id=el.dataset.id,kk=el.dataset.k;if(!id)return;st.s[id][kk]=kk==='n'?Math.max(0,parseInt(el.value)||0):el.value;save();calc()});
+$('rows').addEventListener('change',e=>{const el=e.target;if(el.dataset.k==='t'){st.s[el.dataset.id].t=el.value;save();calc()}});
+$('turn').addEventListener('change',e=>{st.T=e.target.value;save();build()});
+$('start').addEventListener('change',e=>{st.start=e.target.value||'2026-12-08';save();calc()});
+[['pcamp','camping'],['pair','airbnb'],['ppou','pousada']].forEach(([i,t])=>$(i).addEventListener('input',e=>{st.pr[t]=parseFloat(e.target.value)||0;save();calc()}));
+$('reset').addEventListener('click',()=>{st=def();save();build()});
+$('copy').addEventListener('click',async()=>{$('copytxt').value=lastTxt;$('copybox').hidden=false;try{await navigator.clipboard.writeText(lastTxt);$('copy').textContent='Copiado'}catch(e){$('copy').textContent='Texto abaixo';$('copytxt').select()}setTimeout(()=>$('copy').textContent='Copiar roteiro',2000)});
+build();
+(async()=>{
+ let db=null;try{if(window.claude&&claude.use)db=await claude.use('db')}catch(e){}
+ if(!db){setSync('Salvo só neste aparelho (sem sincronização)');return}
+ ref=db.doc('plano/estado');setSync('Conectando à nuvem…');
+ const to=setTimeout(()=>setSync('Sem conexão com a nuvem ainda; usando a cópia deste aparelho'),10000);
+ ref.onSnapshot(s=>{
+  if(!s.metadata.fromCache)clearTimeout(to);
+  if(!s.exists){if(!s.metadata.fromCache&&!seeded){seeded=true;push()}return}
+  const d=s.data()||{};
+  if(typeof d.state!=='string'||d.state===lastRemote){if(!s.metadata.fromCache&&!writing&&!tmr)setSync('Sincronizado ✓');return}
+  try{const j=JSON.parse(d.state);if(j&&j.s){st=merge(j);lastRemote=d.state;saveLocal();build();setSync(s.metadata.fromCache?'Cópia salva (confirmando com a nuvem…)':'Sincronizado ✓ · atualizado às '+hhmm())}}catch(e){}
+ },e=>{clearTimeout(to);ref=null;setSync('Nuvem indisponível; salvo só neste aparelho')});
+})();
+const bkMsg=t=>{$('bkMsg').textContent=t};
+const restore=txt=>{try{const j=JSON.parse(txt);if(!j||typeof j!=='object'||!j.s)throw 0;st=merge(j);save();build();bkMsg('Backup restaurado.')}catch(e){bkMsg('Esse texto não é um backup válido do planejador.')}};
+$('bkOut').addEventListener('click',async()=>{const t=JSON.stringify(st);$('bkTxt').value=t;try{await navigator.clipboard.writeText(t);bkMsg('Backup copiado. Guarde em uma nota ou mande para você mesmo.')}catch(e){$('bkTxt').select();bkMsg('Selecione e copie o texto acima.')}});
+$('bkIn').addEventListener('click',()=>restore($('bkTxt').value));
+$('bkFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(String(r.result));r.readAsText(f)});
+}
+</script>
+</body>
+</html>

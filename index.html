@@ -67,7 +67,7 @@ tr.sec td{background:var(--sea);color:var(--seaink);font-family:Archivo;font-wei
 .cp{font-size:13px;line-height:1.45}
 .cp a{white-space:nowrap}
 .vid a{margin-right:8px}
-.seg{font-size:13px;margin-top:6px;max-width:40ch;color:var(--red);border-left:3px solid var(--red);padding-left:8px}
+.seg{font-size:13px;margin-top:8px;max-width:44ch;border-radius:8px;padding:8px 10px;line-height:1.45}.seg>div{margin-top:4px}.seg-a{background:light-dark(#fde3de,#3d1a14);color:light-dark(#8a1f10,#ffb3a6)}.seg-m{background:light-dark(#fff1d6,#3b2e10);color:light-dark(#7a5200,#f0c46a)}
 .alt{color:var(--mut);font-size:12px;margin-top:4px}
 .wrap{max-width:1400px;margin:0 auto}
 .scroll{overflow-x:auto}
@@ -119,17 +119,22 @@ textarea{width:100%;min-height:160px;font:14px/1.4 Inter;border-radius:8px;borde
 <h2>Para uma próxima viagem</h2>
 <div class="out" id="later"></div>
 
-<h2>Segurança: trechos e cidades que pedem atenção</h2>
+<h2>Segurança: o que pede atenção</h2>
 <div class="out">
-<ul>
-<li><b>Dirija só de dia.</b> Os trechos de pista simples da BR-101 no norte do RJ, no ES e na BA concentram acidentes graves, e a maioria não tem iluminação.</li>
-<li><b>BR-101 na Bahia</b> é a rodovia federal com mais mortes no estado, principalmente por ultrapassagens em pista simples. Paciência atrás de caminhões.</li>
-<li><b>BR-101 no Espírito Santo:</b> pontos críticos em Guarapari (km 343–353), Serra/Carapina (km 260–270), Linhares (km 140–150) e no trecho sinuoso de Iconha à divisa com o RJ.</li>
-<li><b>Cidades com índices altos de violência no caminho:</b> Eunápolis, Porto Seguro (inclui Arraial d'Ajuda), Teixeira de Freitas, Ilhéus, Salvador, Lauro de Freitas e Simões Filho. Os números refletem sobretudo conflitos do tráfico em bairros periféricos, não as áreas turísticas, mas vale: passar de dia, abastecer em postos grandes, não parar no acostamento, janelas fechadas nos semáforos e celular fora de vista.</li>
-<li><b>Região metropolitana do Rio:</b> pelo Arco Metropolitano, sempre de dia; evitar a Avenida Brasil.</li>
-<li>Telefones úteis: PRF <b>191</b> · Polícia Militar <b>190</b> · SAMU <b>192</b>.</li>
-</ul>
-<p class="small">Fontes: Anuário Brasileiro de Segurança Pública 2026 e Atlas da Violência 2026 (via Correio, CNN Brasil, A Tarde); Guia CNT de Segurança nas Rodovias 2026; PRF; A Gazeta e Folha Vitória (BR-101/ES). Levantado em dez/2026.</p>
+<p><b>Regra geral da viagem: dirigir só de dia.</b> As paradas com risco mostram, na tabela acima, um quadro <b style="color:var(--red)">vermelho (atenção alta)</b> ou <b style="color:var(--amber)">amarelo (atenção média)</b>, explicando o que existe no caminho até ali e o que fazer.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Onde</th><th>Por quê</th><th>Cuidado</th></tr></thead>
+<tbody>
+<tr><td><b>BR-101 na Bahia</b></td><td>Rodovia federal com mais mortes no estado. Muita pista simples.</td><td>Paciência atrás de caminhões; ultrapassar só com boa visibilidade.</td></tr>
+<tr><td><b>BR-101 no Espírito Santo</b></td><td>Pontos críticos: Guarapari (km 343–353), Serra/Carapina (km 260–270), Linhares (km 140–150), Iconha até a divisa com o RJ.</td><td>Velocidade baixa e atenção a motos e caminhões.</td></tr>
+<tr><td><b>BR-101 no norte do RJ</b></td><td>Macaé–Campos: pista simples e pouca iluminação.</td><td>Passar de dia.</td></tr>
+<tr><td><b>Eunápolis, Porto Seguro, Teixeira de Freitas</b></td><td>Entre as cidades com mais mortes violentas do país (Anuário 2026).</td><td>Passar de dia, sem pernoitar; abastecer em postos grandes.</td></tr>
+<tr><td><b>Salvador, Lauro de Freitas, Simões Filho, Ilhéus</b></td><td>Índices altos de violência (Atlas da Violência 2026).</td><td>Atravessar de dia; janelas fechadas; celular fora de vista.</td></tr>
+<tr><td><b>Região metropolitana do Rio</b></td><td>Tiroteios e fechamentos na Avenida Brasil.</td><td>Usar o Arco Metropolitano, de dia.</td></tr>
+</tbody></table></div>
+<p>Os números de violência refletem sobretudo disputas do tráfico em bairros periféricos, não as áreas turísticas. Sempre: não parar no acostamento, abastecer em postos movimentados.</p>
+<p><b>Emergência:</b> PRF 191 · Polícia Militar 190 · SAMU 192.</p>
+<p class="small">Fontes: Anuário Brasileiro de Segurança Pública 2026 e Atlas da Violência 2026 (via Correio, CNN Brasil, A Tarde); Guia CNT de Segurança nas Rodovias 2026; PRF; A Gazeta e Folha Vitória. Levantado em dez/2026.</p>
 </div>
 <h2>Outras opções de camping citadas no roteiro</h2>
 <ul class="al" id="alts"></ul>
@@ -180,19 +185,19 @@ const S=[
 ['sj2','São José dos Campos – SP','volta',10,1,1,'casa','São José dos Campos, SP','Noite com o pai antes da última perna.','',{c:'Casa do pai'}]
 ].map(a=>({id:a[0],n:a[1],leg:a[2],p:a[3],m:a[4],d:a[5],t:a[6],q:a[7],hl:a[8],nt:a[9],c:a[10]||{},boat:a[11]||0}));
 const SEG={
-gua:'Estrada: a BR-101 em Guarapari (km 343–353) já foi apontada pela CNT como o trecho com mais mortes do país. Na chegada, vindo de Campos, a BR-101 no norte do RJ (Macaé–Campos) tem trechos sem duplicação e pouca iluminação: chegue de dia.',
-ita:'Estrada: na saída de Guarapari, o trecho da BR-101 na Serra/Carapina (km 260–270) é campeão de acidentes. No norte do ES, Linhares (km 140–150) e São Mateus são pista simples com muitos caminhões e motos. Evite dirigir à noite.',
-pra:'Cidades: o extremo sul da Bahia tem índices altos de violência (Teixeira de Freitas, Eunápolis, Porto Seguro). Na BR-101, passe por elas de dia, sem pernoitar, e abasteça em postos movimentados.',
-aju:'Cidades: Arraial d\'Ajuda pertence a Porto Seguro, entre as cidades com mais mortes violentas do país em 2025. Na vila turística, cuidados normais; evite bairros afastados e a balsa tarde da noite.',
-can:'Estrada: a BR-101 na Bahia é a rodovia federal mais letal do estado, com longos trechos de pista simples. Belmonte–São José da Vitória concentrou mortes no Carnaval 2026. Ultrapasse só com boa visibilidade.',
-boi:'Estrada: pista simples e muitos caminhões no trecho até Valença/Taperoá. Chegue cedo para pegar o barco de dia.',
-imb:'Cidades: o caminho passa por Salvador e Lauro de Freitas (ferry Bom Despacho–Salvador e BA-099). Atravesse de dia, sem parar na periferia, com janelas fechadas e celular fora de vista.',
-cac:'Cidades: o caminho passa pela região de Salvador (Lauro de Freitas, Simões Filho). Atravesse de dia e sem paradas fora dos postos grandes.',
-oli:'Cidades: Ilhéus aparece no Atlas da Violência entre as cidades mais violentas do país. Fique nas áreas turísticas e evite deslocamentos à noite.',
-cab:'Cidades: fica perto de Porto Seguro e de Eunápolis (BR-367), duas das cidades com mais mortes violentas do país. Passe de dia.',
-car:'Cidades: extremo sul da Bahia (Teixeira de Freitas fica no caminho da BR-101). Mesmos cuidados: estrada de dia, sem pernoite nas cidades grandes.',
-gur:'Estrada: BR-101 no norte do ES (São Mateus–Linhares) em pista simples, com muitos acidentes. Evite dirigir à noite.',
-mar:'Estrada: no sul do ES, o trecho da BR-101 entre Iconha e a divisa com o RJ é sinuoso e conhecido pelos acidentes.'
+gua:{n:'alta',e:'BR-101 entre Macaé e Campos (RJ): pista simples, sem iluminação. BR-101 em Guarapari (km 343–353): um dos trechos com mais mortes do país.',f:'Sair cedo de Búzios e chegar antes de escurecer.'},
+ita:{n:'alta',e:'BR-101 na Serra/Carapina (km 260–270) e em Linhares (km 140–150): campeões de acidentes. Pista simples a partir de Linhares, com muitos caminhões.',f:'Dirigir só de dia. Ultrapassar só com boa visibilidade.'},
+pra:{n:'média',c:'Passa perto de Teixeira de Freitas, cidade com índice alto de violência.',f:'Atravessar de dia, sem parar fora de postos grandes.'},
+aju:{n:'alta',c:'Arraial d\'Ajuda pertence a Porto Seguro, uma das 4 cidades com mais mortes violentas do país em 2025. O caminho passa perto de Eunápolis, a 2ª do ranking.',f:'Na vila turística, cuidados normais. Não circular à noite fora da vila. Evitar a balsa tarde da noite.'},
+can:{n:'alta',e:'BR-101 na Bahia: a rodovia federal com mais mortes no estado. O trecho Belmonte–São José da Vitória concentrou mortes no Carnaval 2026.',f:'Paciência atrás de caminhões. Ultrapassar só com boa visibilidade.'},
+boi:{n:'média',e:'Pista simples com muitos caminhões até Valença/Taperoá.',f:'Chegar cedo para pegar o barco de dia.'},
+imb:{n:'média',c:'O caminho atravessa Salvador e Lauro de Freitas (ferry Bom Despacho–Salvador e BA-099).',f:'Atravessar de dia, janelas fechadas, celular fora de vista, sem paradas na periferia.'},
+cac:{n:'média',c:'O caminho passa pela região de Salvador (Lauro de Freitas, Simões Filho).',f:'Atravessar de dia, sem paradas fora de postos grandes.'},
+oli:{n:'média',c:'Ilhéus aparece no Atlas da Violência entre as cidades mais violentas do país.',f:'Ficar nas áreas turísticas e evitar circular à noite.'},
+cab:{n:'média',c:'Fica perto de Porto Seguro e de Eunápolis.',f:'Estrada de dia, sem parar nessas cidades.'},
+car:{n:'média',c:'O caminho pela BR-101 passa por Teixeira de Freitas.',f:'Atravessar de dia, sem pernoitar.'},
+gur:{n:'média',e:'BR-101 no norte do ES (São Mateus–Linhares): pista simples, muitos acidentes.',f:'Dirigir só de dia.'},
+mar:{n:'média',e:'BR-101 no sul do ES (Iconha até a divisa com o RJ): trecho sinuoso e com muitos acidentes.',f:'Velocidade baixa nas curvas, sem ultrapassagens arriscadas.'}
 };
 const ALTS=[['Balneário de Búzios','(21) 99317-7663'],['Praiano','(28) 3534-1295','j7egfJC4wu0'],['Camping Dunas','(27) 99618-5134','Oqza_U9o3i0'],['Camping da Matinha','(73) 99143-8036'],['Camping da Lu','(73) 99107-1744'],['Recanto Gaúcho','(73) 99947-7870','y3kmOOokBDI'],['Aimoré','(75) 99967-9056'],['Brisa Mar','(71) 98810-5537','6QEygpCQCzw'],['Camping Hostel Praia do Saco','(79) 99915-2665'],['Chácara Niquim','(82) 99908-8411'],['Sol de Milagres','(82) 99435-9832'],['Fonte dos Frades','(73) 98158-0211'],['STAC','(73) 99925-4957'],['Aldeia dos Lençóis','(73) 98843-1093'],['Xodó','(28) 98808-4437'],['Curió do Bico Doce','(21) 96438-5425','vyDezFXSWSs'],['Acomodação Penedo','(24) 98149-4253']];
 const TY={camping:['Camping','--camp'],airbnb:['Airbnb','--air'],pousada:['Hotel','--pou'],casa:['Casa do pai','--casa']};
@@ -236,7 +241,7 @@ function build(){
   const cp=c.c?`<div class="cp"><b>${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.c)}</a>`:esc(c.c)}</b>${c.r?`<br>${esc(c.r)}`:''}${c.tel?`<br><span class="nw">${esc(c.tel)}</span>${w?` · <a href="${w}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:''}${c.v&&c.v.length?`<div class="vid">${c.v.map((v,i)=>`<a href="https://www.youtube.com/watch?v=${esc(v)}" target="_blank" rel="noopener">Vídeo ${i+1}</a>`).join('')}</div>`:''}${c.alt?`<div class="alt">Alternativa: ${esc(c.alt)}</div>`:''}</div>`:'';
   const srch=`<div class="cp" style="margin-top:4px"><a href="https://www.airbnb.com.br/s/${encodeURIComponent(s.q)}/homes" target="_blank" rel="noopener">Airbnb</a> · <a href="https://www.booking.com/searchresults.pt-br.html?ss=${encodeURIComponent(s.q)}" target="_blank" rel="noopener">Booking</a></div>`;
   h+=`<tr id="r-${s.id}">
-<td><div class="nm">${esc(s.n)}</div><div class="hl">${esc(s.hl)}</div>${s.nt?`<div class="nt">${esc(s.nt)}</div>`:''}${SEG[s.id]?`<div class="seg">⚠ ${esc(SEG[s.id])}</div>`:''}</td>
+<td><div class="nm">${esc(s.n)}</div><div class="hl">${esc(s.hl)}</div>${s.nt?`<div class="nt">${esc(s.nt)}</div>`:''}${SEG[s.id]?`<div class="seg seg-${SEG[s.id].n==='alta'?'a':'m'}"><b>⚠ Atenção ${SEG[s.id].n} no caminho até aqui</b>${SEG[s.id].e?`<div><b>Estrada:</b> ${esc(SEG[s.id].e)}</div>`:''}${SEG[s.id].c?`<div><b>Cidade:</b> ${esc(SEG[s.id].c)}</div>`:''}<div><b>O que fazer:</b> ${esc(SEG[s.id].f)}</div></div>`:''}</td>
 <td class="nw" id="d-${s.id}"></td>
 <td><input type="number" min="0" max="30" step="1" data-k="n" data-id="${s.id}" value="${o.n}" aria-label="Noites em ${esc(s.n)}"></td>
 <td class="nw" id="e-${s.id}"></td>

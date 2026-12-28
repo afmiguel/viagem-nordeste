@@ -58,6 +58,12 @@ tr.sec td{background:var(--sea);color:var(--seaink);font-family:Archivo;font-wei
 .nm{font-weight:600;font-size:15px}
 .hl{color:var(--mut);font-size:13px;margin-top:3px;max-width:34ch}
 .nt{font-size:13px;margin-top:4px;max-width:40ch}
+tr[hidden]{display:none!important}
+tr.hd td,.stack tr.hd td{padding:0}
+.tg{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:start;background:none;border:0;border-radius:0;padding:10px 6px}
+.tg::after{content:"▸";grid-column:2;grid-row:1/3;color:var(--mut);font-size:18px}.tg[aria-expanded=true]::after{content:"▾"}
+.sm{font-size:13px;color:var(--mut)}
+#all{margin-bottom:10px}
 .ag{font-size:13px;margin-top:3px;max-width:40ch}.st{color:var(--amber);font-size:16px;letter-spacing:1px;white-space:nowrap}.st i{font-style:normal;color:var(--mut);opacity:.35}
 .nw{white-space:nowrap}
 .num{text-align:right;white-space:nowrap}
@@ -76,7 +82,7 @@ tr.sec td{background:var(--sea);color:var(--seaink);font-family:Archivo;font-wei
 .small{font-size:13px;color:var(--mut)}
 ul.al{columns:2 260px;font-size:14px;padding-left:18px}
 textarea{width:100%;min-height:160px;font:14px/1.4 Inter;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
-@media(max-width:820px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.stack tr.sec td{padding-inline-start:8px}.stack tr.sec td::before{display:none}.hl,.nt{max-width:none}}
+@media(max-width:820px){.stack tr.hd{padding-block:0}.stack tr.hd td::before{display:none!important}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.stack tr.sec td{padding-inline-start:8px}.stack tr.sec td::before{display:none}.hl,.nt{max-width:none}}
 @media(prefers-reduced-motion:no-preference){.strip div{transition:flex-grow .35s ease}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -109,6 +115,7 @@ textarea{width:100%;min-height:160px;font:14px/1.4 Inter;border-radius:8px;borde
 </div></header>
 
 <main class="band"><div class="wrap">
+<button id="all" type="button">Abrir todas as paradas</button>
 <div class="scroll">
 <table class="stack">
 <thead><tr><th>Parada</th><th>Datas</th><th>Noites</th><th>Estrada</th><th>Hospedagem</th><th>R$/noite</th><th>Subtotal</th><th>Camping, contato e vídeos</th></tr></thead>
@@ -187,6 +194,8 @@ const S=[
 ].map(a=>({id:a[0],n:a[1],leg:a[2],p:a[3],m:a[4],d:a[5],t:a[6],q:a[7],hl:a[8],nt:a[9],c:a[10]||{},boat:a[11]||0}));
 // transparência da água: [estrelas 1–5, descrição, 1 = estimativa com pouca informação]
 const AG={"buz":[4,"Transparente nas enseadas (Azeda, João Fernandes); Geribá é mais mexida.",0],"gua":[3,"Clara nas enseadas e Três Praias; pode escurecer depois de chuva na Praia do Morro.",0],"ita":[2,"Entre o verde e o marrom, por causa dos rios.",0],"aju":[3,"Bonita na maré baixa, com piscinas naturais; muda bastante com a maré.",0],"can":[1,"Turva junto à areia, com sedimento dos rios.",0],"boi":[5,"Cristalina nas piscinas de Moreré, na maré baixa.",0],"imb":[3,"Mar aberto, varia com as ondas; o rio ao lado é calmo e transparente.",1],"pon":[3,"Mar calmo e azul, mas perto da foz do rio Real.",0],"bsm":[4,"Clara e protegida pelos recifes; melhor na maré baixa.",0],"mil":[4,"Clara nas piscinas naturais, na maré baixa.",0],"cor":[4,"Protegida por recifes, com piscinas naturais.",1],"bai":[2,"Mar aberto perto da foz do Inhambupe; a água transparente é a da Lagoa Azul.",1],"cac":[3,"Mar calmo, perto de canal e manguezal.",1],"bgr":[5,"Transparente nas piscinas de Taipu de Fora, na maré baixa; fora disso pode turvar.",0],"oli":[2,"Faixa turva junto à areia, comum de Ilhéus para o sul.",0],"cab":[3,"Clara em Coroa Vermelha e nos recifes da Coroa Alta; varia no resto.",0],"pra":[2,"Pouco clara em geral; costuma ficar mais azul no verão.",0],"gur":[2,"Mar aberto, com influência de rios.",1],"mar":[2,"Mar aberto, perto da foz do Itapemirim.",1],"adc":[5,"Das mais cristalinas do Brasil: 15 a 20 m de visibilidade em dias bons.",0]};
+const estr=id=>{const a=AG[id];return a?`<span class="st" role="img" aria-label="Água: ${a[0]} de 5 estrelas">${'★'.repeat(a[0])}<i>${'★'.repeat(5-a[0])}</i></span>`:''};
+const open=new Set();
 const agua=id=>{const a=AG[id];return a?`<div class="ag"><span class="st" role="img" aria-label="Água: ${a[0]} de 5 estrelas">${'★'.repeat(a[0])}<i>${'★'.repeat(5-a[0])}</i></span> <b>Água${a[2]?' (estimativa)':''}:</b> ${esc(a[1])}</div>`:''};
 const SEG={
 gua:{n:'alta',e:'BR-101 entre Macaé e Campos (RJ): pista simples, sem iluminação. BR-101 em Guarapari (km 343–353): um dos trechos com mais mortes do país.',f:'Sair cedo de Búzios e chegar antes de escurecer.'},
@@ -244,8 +253,9 @@ function build(){
   const w=c.tel?wa(c.tel):'';
   const cp=c.c?`<div class="cp"><b>${c.u?`<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.c)}</a>`:esc(c.c)}</b>${c.r?`<br>${esc(c.r)}`:''}${c.tel?`<br><span class="nw">${esc(c.tel)}</span>${w?` · <a href="${w}" target="_blank" rel="noopener">WhatsApp</a>`:''}`:''}${c.v&&c.v.length?`<div class="vid">${c.v.map((v,i)=>`<a href="https://www.youtube.com/watch?v=${esc(v)}" target="_blank" rel="noopener">Vídeo ${i+1}</a>`).join('')}</div>`:''}${c.alt?`<div class="alt">Alternativa: ${esc(c.alt)}</div>`:''}</div>`:'';
   const srch=`<div class="cp" style="margin-top:4px"><a href="https://www.airbnb.com.br/s/${encodeURIComponent(s.q)}/homes" target="_blank" rel="noopener">Airbnb</a> · <a href="https://www.booking.com/searchresults.pt-br.html?ss=${encodeURIComponent(s.q)}" target="_blank" rel="noopener">Booking</a></div>`;
-  h+=`<tr id="r-${s.id}">
-<td><div class="nm">${esc(s.n)}</div>${agua(s.id)}<div class="hl">${esc(s.hl)}</div>${s.nt?`<div class="nt">${esc(s.nt)}</div>`:''}${SEG[s.id]?`<div class="seg seg-${SEG[s.id].n==='alta'?'a':'m'}"><b>⚠ Atenção ${SEG[s.id].n} no caminho até aqui</b>${SEG[s.id].e?`<div><b>Estrada:</b> ${esc(SEG[s.id].e)}</div>`:''}${SEG[s.id].c?`<div><b>Cidade:</b> ${esc(SEG[s.id].c)}</div>`:''}<div><b>O que fazer:</b> ${esc(SEG[s.id].f)}</div></div>`:''}</td>
+  h+=`<tr id="h-${s.id}" class="hd"><td colspan="8"><button type="button" class="tg" data-o="${s.id}" aria-expanded="${open.has(s.id)}" aria-controls="r-${s.id}"><span><span class="nm">${esc(s.n)}</span> ${estr(s.id)}${SEG[s.id]&&SEG[s.id].n==='alta'?' <span class="tag bad">⚠ atenção alta</span>':''}</span><span class="sm" id="s-${s.id}"></span></button></td></tr>
+<tr id="r-${s.id}"${open.has(s.id)?'':' hidden'}>
+<td>${agua(s.id)}<div class="hl">${esc(s.hl)}</div>${s.nt?`<div class="nt">${esc(s.nt)}</div>`:''}${SEG[s.id]?`<div class="seg seg-${SEG[s.id].n==='alta'?'a':'m'}"><b>⚠ Atenção ${SEG[s.id].n} no caminho até aqui</b>${SEG[s.id].e?`<div><b>Estrada:</b> ${esc(SEG[s.id].e)}</div>`:''}${SEG[s.id].c?`<div><b>Cidade:</b> ${esc(SEG[s.id].c)}</div>`:''}<div><b>O que fazer:</b> ${esc(SEG[s.id].f)}</div></div>`:''}</td>
 <td class="nw" id="d-${s.id}"></td>
 <td><input type="number" min="0" max="30" step="1" data-k="n" data-id="${s.id}" value="${o.n}" aria-label="Noites em ${esc(s.n)}"></td>
 <td class="nw" id="e-${s.id}"></td>
@@ -270,6 +280,7 @@ function calc(){
   const o=st.s[s.id],n=Math.max(0,parseInt(o.n)||0);
   const [t,g]=legT(prevM,s.m);const boatIn=n>0?s.boat:0;const leg=t+boatOut+boatIn;day+=leg;
   const link=`<a href="${gm(prevQ,s.q)}" target="_blank" rel="noopener">${g?'':'≈'}${hm(t)}</a>${boatOut+boatIn?` <span class="small">+ barco ${boatOut+boatIn} min</span>`:''}`;
+  const dayB=n>0?badge(day):'';
   if(n>0){
    $('e-'+s.id).innerHTML=`trecho ${link}<br>dia de estrada ${badge(day)}`;
    if(day>longest){longest=day;longAt=s.n}
@@ -281,7 +292,8 @@ function calc(){
   $('d-'+s.id).innerHTML=n>0?`${fd(k)} → ${fd(k+n)}`:`${fd(k)} · <span class="small">passagem</span>`;
   $('c-'+s.id).textContent=n>0?brl(c):'—';
   const pin=document.querySelector(`[data-k=v][data-id=${s.id}]`);if(pin)pin.placeholder=st.pr[o.t]??0;
-  $('r-'+s.id).className=n>0?'':'pass';
+  $('r-'+s.id).className=n>0?'':'pass';$('h-'+s.id).className=n>0?'hd':'hd pass';
+  $('s-'+s.id).innerHTML=n>0?`${fd(k)} → ${fd(k+n)} · ${n} noite${n>1?'s':''} · ${TY[o.t][0]} · ${dayB}`:`${fd(k)} · só passagem`;
   for(let i=0;i<n;i++){const x=dt(k+i);if(x.getUTCMonth()===11&&x.getUTCDate()===24)xmas=s.n;if(x.getUTCMonth()===11&&x.getUTCDate()===31)ny=s.n}
   if(n>0){seg.push([s,n,o.t]);txt.push(`${fd(k)} a ${fd(k+n)} — ${s.n}: ${n} noite(s), ${TY[o.t][0]}, ${brl(c)}`)}else txt.push(`${fd(k)} — passagem por ${s.n}`);
   k+=n;prevM=s.m;prevQ=s.q;boatOut=n>0?s.boat:0;
@@ -304,6 +316,10 @@ function calc(){
  lastTxt=[`Saída de Curitiba: ${fd(0)}`,...txt,`Chegada em Curitiba: ${fd(k)}`,`Total: ${nights} noites, ${brl(cost)}`].join('\n');
 }
 
+const tog=(id,on)=>{on?open.add(id):open.delete(id);$('r-'+id).hidden=!on;$('h-'+id).querySelector('.tg').setAttribute('aria-expanded',on)};
+const allTxt=()=>{$('all').textContent=seq().every(s=>open.has(s.id))?'Fechar todas as paradas':'Abrir todas as paradas'};
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.tg');if(b){tog(b.dataset.o,!open.has(b.dataset.o));allTxt()}});
+$('all').addEventListener('click',()=>{const q=seq(),on=!q.every(s=>open.has(s.id));q.forEach(s=>tog(s.id,on));allTxt()});
 $('rows').addEventListener('input',e=>{const el=e.target,id=el.dataset.id,kk=el.dataset.k;if(!id)return;st.s[id][kk]=kk==='n'?Math.max(0,parseInt(el.value)||0):el.value;save();calc()});
 $('rows').addEventListener('change',e=>{const el=e.target;if(el.dataset.k==='t'){st.s[el.dataset.id].t=el.value;save();calc()}});
 $('turn').addEventListener('change',e=>{st.T=e.target.value;save();build()});
